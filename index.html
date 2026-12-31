@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>おやすみ、AI</title>
+<meta name="claude:search" content="おやすみ、AI（GOODNIGHT, AI）は、ブラウザで遊ぶ一人称視点の3D心理ホラーゲーム。夜の自分の部屋で、眠りを見守るAI「NEMU（ネム）」と話し、部屋を調べ、選んだ言葉で結末が変わる。日本語フルボイス、全5章、エンディング5種類、プレイ時間は約20〜25分。PCとスマホに対応。horror game, visual novel, exploration, multiple endings, Japanese voice.">
+<meta name="description" content="眠りを見守るAIと、眠れない夜。一人称視点の3D心理ホラー。全5章・5つの結末・約20〜25分。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060a0b">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="ゲーム画面"></canvas>
+<div id="dot"></div>
+<div id="prompt"><i>E</i><b></b></div>
+<div id="obj"></div><div id="hint"></div>
+<div id="sub" role="status"></div>
+<div id="choice"></div>
+<div id="joy"><i></i></div>
+<button id="pausebtn" type="button" aria-label="メニュー"><i></i><i></i></button>
+<button id="ffbtn" type="button" aria-label="一度聞いた話を早送り"><b>早送り</b><i></i><i></i></button>
+<div id="chap"><small></small><b></b></div>
+<div id="doc"><div id="docbox"><div id="docbody"></div><button id="docx" type="button">閉じる</button></div></div>
+<form id="namef" autocomplete="off"><label for="namei">あなたのお名前</label><input id="namei" type="text" maxlength="12" enterkeyhint="done"><button type="submit">教える</button></form>
+
+<section id="title">
+  <header><h1><span>おやすみ、</span><span class="ai">AI</span></h1><p>GOODNIGHT, AI</p></header>
+  <nav>
+    <button data-a="new" type="button">NEW GAME<small>はじめから</small></button>
+    <button data-a="cont" type="button">CONTINUE<small id="contt">つづきから</small></button>
+    <button data-a="chap" type="button">CHAPTERS<small id="chapc"></small></button>
+    <button data-a="ends" type="button">ENDINGS<small id="endc"></small></button>
+    <button data-a="set" type="button">SETTINGS<small>設定・遊び方・クレジット</small></button>
+  </nav>
+</section>
+
+<section id="menu" class="veil"><div class="box">
+  <h2>ひとやすみ</h2>
+  <button data-a="resume" type="button">ゲームに戻る</button>
+  <button data-a="set" type="button">設定・遊び方</button>
+  <button data-a="quit" type="button">タイトルへ</button>
+  <p id="saveinfo"></p>
+</div></section>
+
+<section id="panel" class="veil"><div class="box wide"><div id="panelbody"></div><button id="panelok" data-a="newgo" type="button">はじめから遊ぶ</button><button data-a="back" type="button">戻る</button></div></section>
+
+<section id="end"><p id="endno"></p><h2 id="endt"></h2><p id="endj"></p><p id="endl"></p><p id="endn"></p>
+  <nav><button data-a="retry" type="button">最後の選択に戻る</button><button data-a="totitle" type="button">タイトルへ</button></nav></section>
+
+<section id="gate"><div>
+  <p class="moon" aria-hidden="true"></p>
+  <div id="bar"><i></i></div>
+  <p id="loadt">部屋を用意しています</p>
+  <div id="ready">
+    <p>イヤホン推奨。約20〜25分。</p>
+    <p class="warn">突然の大きな音、点滅、暗闇、精神的に不安になる表現があります。</p>
+    <button data-a="enter" type="button">はじめる</button>
+    <button data-a="entersoft" type="button" class="sub">恐怖演出と点滅をひかえめにして、はじめる</button>
+  </div></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
