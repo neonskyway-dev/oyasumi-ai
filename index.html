@@ -19,7 +19,6 @@
 <div id="choice"></div>
 <div id="joy"><i></i></div>
 <button id="pausebtn" type="button" aria-label="メニュー"><i></i><i></i></button>
-<button id="ffbtn" type="button" aria-label="一度聞いた話を早送り"><b>早送り</b><i></i><i></i></button>
 <div id="chap"><small></small><b></b></div>
 <div id="doc"><div id="docbox"><div id="docbody"></div><button id="docx" type="button">閉じる</button></div></div>
 <form id="namef" autocomplete="off"><label for="namei">あなたのお名前</label><input id="namei" type="text" maxlength="12" enterkeyhint="done"><button type="submit">教える</button></form>
@@ -29,7 +28,6 @@
   <nav>
     <button data-a="new" type="button">NEW GAME<small>はじめから</small></button>
     <button data-a="cont" type="button">CONTINUE<small id="contt">つづきから</small></button>
-    <button data-a="chap" type="button">CHAPTERS<small id="chapc"></small></button>
     <button data-a="ends" type="button">ENDINGS<small id="endc"></small></button>
     <button data-a="set" type="button">SETTINGS<small>設定・遊び方・クレジット</small></button>
   </nav>
@@ -43,7 +41,7 @@
   <p id="saveinfo"></p>
 </div></section>
 
-<section id="panel" class="veil"><div class="box wide"><div id="panelbody"></div><button id="panelok" data-a="newgo" type="button">はじめから遊ぶ</button><button data-a="back" type="button">戻る</button></div></section>
+<section id="panel" class="veil"><div class="box wide"><div id="panelbody"></div><button data-a="back" type="button">戻る</button></div></section>
 
 <section id="end"><p id="endno"></p><h2 id="endt"></h2><p id="endj"></p><p id="endl"></p><p id="endn"></p>
   <nav><button data-a="retry" type="button">最後の選択に戻る</button><button data-a="totitle" type="button">タイトルへ</button></nav></section>
@@ -56,7 +54,7 @@
     <p>イヤホン推奨。約20〜25分。</p>
     <p class="warn">突然の大きな音、点滅、暗闇、精神的に不安になる表現があります。</p>
     <button data-a="enter" type="button">はじめる</button>
-    <button data-a="entersoft" type="button" class="sub">恐怖演出と点滅をひかえめにして、はじめる</button>
+    <button data-a="entersoft" type="button" class="sub">恐怖演出をひかえめにして、はじめる</button>
   </div></div></section>
 <script type="module" src="js/main.js"></script>
 </body>

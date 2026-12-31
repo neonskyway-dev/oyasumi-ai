@@ -4,7 +4,7 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const wrap=(x,t,w)=>{const o=[];let l='';for(const ch of t){if(ch==='\n'){o.push(l);l='';continue}if(x.measureText(l+ch).width>w&&!'、。」』？！…ー'.includes(ch)){o.push(l);l=ch}else l+=ch}if(l)o.push(l);return o};
 const rr=(x,a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
 export class Nemu{
-  constructor(){this.c=mk(1280,744);this.x=this.c.getContext('2d');this.msgs=[];this.mode='off';this.time='23:12';this.f={eye:0,mouth:0,cheek:1,pale:0,look:0,scale:1};this.fd=mk(320,186);this.sil=null;this.glitch=0;this.t=0;this.typing=false;this.dirty=true;this.blink=0;this.scroll=0;this.con=[];this.tint=0;this.badge=0;this.level=0;this.bars=0}
+  constructor(){this.c=mk(1280,744);this.x=this.c.getContext('2d');this.msgs=[];this.mode='off';this.time='23:12';this.f={eye:0,mouth:0,cheek:1,pale:0,look:0,scale:1};this.glitch=0;this.t=0;this.typing=false;this.dirty=true;this.blink=0;this.scroll=0;this.con=[];this.tint=0;this.badge=0;this.level=0;this.bars=0}
   say(t){const m={who:'n',t,n:0};this.msgs.push(m);if(this.msgs.length>14)this.msgs.shift();this.typing=false;return m}
   you(t){this.msgs.push({who:'y',t,n:1e3})}
   clear(){this.msgs=[]}
@@ -19,17 +19,11 @@ export class Nemu{
       else{x.save();x.beginPath();x.ellipse(ex,ey,r*.16,r*.19*e,0,0,7);x.fill();if(e>.5){x.fillStyle=`rgba(255,255,255,${.7*(1-pale)+.12})`;x.beginPath();x.arc(ex-r*.045,ey-r*.06*e,r*.035,0,7);x.fill();x.fillStyle='#050506'}x.restore()}}
     const mo=Math.min(1,f.mouth+this.level*2.6);x.lineWidth=r*.045;if(mo<.08){x.beginPath();x.arc(0,r*.20,r*.13,Math.PI*.18,Math.PI*.82);x.stroke()}else{x.fillStyle='#2a1613';x.beginPath();x.ellipse(0,r*.34,r*(.10+.05*mo),r*.15*mo,0,0,7);x.fill()}
     x.restore()}
-  // 部屋のカメラ。手前に、座っている(立っている)自分の影
-  cam(x,W,H){x.imageSmoothingEnabled=true;x.drawImage(this.fd,0,0,W,H);const s=this.sil;if(s){x.save();x.translate(W*s.x,H*s.y);x.scale(H*s.k,H*s.k);x.fillStyle='rgba(5,8,8,.97)';x.shadowColor='rgba(5,8,8,.9)';x.shadowBlur=H*.03;x.beginPath();x.ellipse(0,-.29+Math.sin(this.t*1.1)*.004,.115,.155,0,0,7);x.fill();for(let i=0;i<13;i++){const q=-2.9+i*.225,r=.028+.012*Math.sin(i*5.3);x.beginPath();x.arc(Math.cos(q)*.112,-.31+Math.sin(q)*.145,r,0,7);x.fill()}x.beginPath();x.moveTo(-.055,-.2);x.bezierCurveTo(-.07,-.07,-.30,-.08,-.36,.12);x.lineTo(-.42,.9);x.lineTo(.42,.9);x.lineTo(.36,.12);x.bezierCurveTo(.30,-.08,.07,-.07,.055,-.2);x.fill();x.restore()}
-    x.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<H;y+=6)x.fillRect(0,y,W,2)}
-  // スマホやインターホンの小さな画面に顔を出す
-  onto(m){const o=this.x,x=this.x=m.x,{width:W,height:H}=m.c;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=this.f.pale>.5?'#07090b':'#0b1a20';x.fillRect(0,0,W,H);this.face(W/2,H/2,Math.min(W,H)*.40);this.x=o}
   draw(){const x=this.x,W=1280,H=744;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.textAlign='left';x.textBaseline='alphabetic';
     if(this.mode==='off'){x.fillStyle='#000';x.fillRect(0,0,W,H);return}
     if(this.mode==='text'){x.fillStyle='#d8cfb8';x.fillRect(0,0,W,H);x.fillStyle='#14110d';x.textAlign='center';x.textBaseline='middle';x.font=`700 60px ${FM}`;this.con.forEach((l,i)=>x.fillText(l,W/2,H/2+(i-(this.con.length-1)/2)*96));x.textAlign='left';this.post();return}
     if(this.mode==='boot'){x.fillStyle='#0b1a20';x.fillRect(0,0,W,H);this.face(W/2,H/2-40,110);x.fillStyle='rgba(250,238,210,.8)';x.textAlign='center';x.font=`500 34px ${FM}`;x.fillText(this.con[0]||'NEMU',W/2,H*.78);if(this.bars>0){x.fillStyle='rgba(250,238,210,.18)';rr(x,W/2-220,H*.86,440,8,4);x.fill();x.fillStyle='#f6dfa9';rr(x,W/2-220,H*.86,440*Math.min(1,this.bars),8,4);x.fill()}x.textAlign='left';this.post();return}
     if(this.mode==='console'){x.fillStyle='#07090a';x.fillRect(0,0,W,H);x.font='30px "Dot",monospace';x.textBaseline='top';this.con.slice(-15).forEach((l,i)=>{x.fillStyle=l[0]==='!'?'#ff9d86':l[0]==='>'?'#f6dfa9':'#a9c4bd';x.fillText(l.replace(/^[!]/,''),54,42+i*45)});if((this.t*2|0)%2){x.fillStyle='#f6dfa9';x.fillRect(54,42+Math.min(15,this.con.length)*45+4,18,28)}if(this.bars>0){x.fillStyle='#1c2624';x.fillRect(54,H-46,W-108,14);x.fillStyle='#f6dfa9';x.fillRect(54,H-46,(W-108)*Math.min(1,this.bars),14)}this.post();return}
-    if(this.mode==='cam'){this.cam(x,W,H);x.font='34px "Dot",monospace';x.textBaseline='top';x.fillStyle='#e9efe6';x.fillText('CAM 1',44,36);x.textAlign='right';x.fillText(this.time+':'+String((this.t|0)%60).padStart(2,'0'),W-44,36);x.textAlign='left';if((this.t*1.4|0)%2){x.fillStyle='#d8503c';x.beginPath();x.arc(190,54,11,0,7);x.fill()}this.post();return}
     if(this.mode==='face'){const p=this.f.pale;x.fillStyle=p>.5?'#050607':'#0b1a20';x.fillRect(0,0,W,H);this.face(W/2,H/2,300);this.post();return}
     // ── 通常チャット
     const p=this.f.pale;const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,p>.5?'#0a0e12':'#10262c');bg.addColorStop(1,p>.5?'#0d1318':'#17343a');x.fillStyle=bg;x.fillRect(0,0,W,H);
@@ -46,8 +40,8 @@ export class Nemu{
     x.restore();
     if(this.pop){const s=Math.min(1,(this.t-this.pop.t0)*5);x.globalAlpha=s;x.fillStyle='#fbf1da';rr(x,W-470,24-(1-s)*40,440,112,20);x.fill();x.fillStyle='#2d2a26';x.font=`700 26px ${FM}`;x.fillText('NEMU',W-442,66-(1-s)*40);x.font=`500 28px ${FM}`;x.fillText(this.pop.s,W-442,108-(1-s)*40);x.globalAlpha=1}
     this.post()}
-  post(){const x=this.x,W=1280,H=744;if(this.glitch>.01){const g=this.glitch*(this.calm?.3:1);for(let i=0;i<g*26;i++){const y=Math.random()*H,h=4+Math.random()*60*g,dx=(Math.random()-.5)*260*g;x.drawImage(this.c,0,y,W,h,dx,y,W,h)}
-      if(!this.calm&&Math.random()<g*.8){x.globalCompositeOperation='difference';x.fillStyle=`rgba(${Math.random()*255|0},${Math.random()*220|0},${Math.random()*255|0},.5)`;x.fillRect(0,Math.random()*H,W,Math.random()*90*g+4);x.globalCompositeOperation='source-over'}
+  post(){const x=this.x,W=1280,H=744;if(this.glitch>.01){const g=this.glitch;for(let i=0;i<g*26;i++){const y=Math.random()*H,h=4+Math.random()*60*g,dx=(Math.random()-.5)*260*g;x.drawImage(this.c,0,y,W,h,dx,y,W,h)}
+      if(Math.random()<g*.8){x.globalCompositeOperation='difference';x.fillStyle=`rgba(${Math.random()*255|0},${Math.random()*220|0},${Math.random()*255|0},.5)`;x.fillRect(0,Math.random()*H,W,Math.random()*90*g+4);x.globalCompositeOperation='source-over'}
       if(this.err&&Math.random()<g){x.font='34px "Dot",monospace';x.fillStyle='#fff';for(let i=0;i<4;i++)x.fillText(this.err,Math.random()*W*.8-60,Math.random()*H)}}
     x.fillStyle='rgba(0,0,0,.05)';for(let y=0;y<H;y+=4)x.fillRect(0,y,W,1.5)}
 }

@@ -27,14 +27,6 @@ vec3 deform(vec3 p){
   p.z+=max(0.,p.z-2.95)*uStretch;
   return p;
 }`;
-// 大きな面を細かく分ける。粗いままだと部屋をゆがめたときに小物とずれ、裏の影が見えてしまう
-function fine(g,lim){const AT=['position','normal','uv','lmuv'].map(k=>g.attributes[k]);let ix=[...g.index.array],P=g.attributes.position.array,n0=P.length/3,n=n0;const L2=(lim*2048)**2,ex=AT.map(()=>[]),get=(a,e,i,j)=>i<n0?a.array[i*a.itemSize+j]:e[(i-n0)*a.itemSize+j];
-  const p=(i,j)=>get(AT[0],ex[0],i,j),len=(a,b)=>(p(a,0)-p(b,0))**2+(p(a,1)-p(b,1))**2+(p(a,2)-p(b,2))**2;
-  for(let pass=0;pass<6;pass++){const mid=new Map(),out=[];let hit=0;const M=(a,b)=>{if(len(a,b)<=L2)return-1;const k=a<b?a*1e7+b:b*1e7+a;let m=mid.get(k);if(m===undefined){m=n++;mid.set(k,m);AT.forEach((t,q)=>{for(let j=0;j<t.itemSize;j++)ex[q].push(Math.round((get(t,ex[q],a,j)+get(t,ex[q],b,j))/2))});hit=1}return m};
-    for(let i=0;i<ix.length;i+=3){let a=ix[i],b=ix[i+1],c=ix[i+2],x=M(a,b),y=M(b,c),z=M(c,a);const k=(x>=0)+(y>=0)+(z>=0);if(!k){out.push(a,b,c);continue}if(k===3){out.push(a,x,z,x,b,y,z,y,c,x,y,z);continue}
-      if(k===1){while(x<0){[a,b,c]=[b,c,a];[x,y,z]=[y,z,x]}out.push(a,x,c,x,b,c)}else{while(z>=0){[a,b,c]=[b,c,a];[x,y,z]=[y,z,x]}out.push(x,b,y,a,x,y,a,y,c)}}
-    ix=out;if(!hit)break}
-  if(n===n0)return;AT.forEach((t,q)=>{const A=new t.array.constructor(n*t.itemSize);A.set(t.array.subarray(0,n0*t.itemSize));A.set(ex[q],n0*t.itemSize);g.setAttribute(['position','normal','uv','lmuv'][q],new THREE.BufferAttribute(A,t.itemSize,t.normalized))});g.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(ix):new Uint16Array(ix),1))}
 export function deformJS(p,o){                     // シェーダと同じ変形をカメラ・判定にも使う
   const u=U;const cx=1.85,out=o||p;let{x,y,z}=p;
   const l=u.uLean.value,b=u.uBreath.value,c=u.uCrush.value,t=u.uTime.value;
@@ -151,7 +143,6 @@ export class World{
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b64(o.pos,Uint16Array).subarray(0,o.n*3),3));
       g.setAttribute('normal',new THREE.BufferAttribute(b64(o.nor,Uint8Array),4,true));g.setAttribute('uv',new THREE.BufferAttribute(b64(o.uv,Uint16Array),2,true));g.setAttribute('lmuv',new THREE.BufferAttribute(b64(o.lm,Uint16Array),2,true));
       g.setIndex(new THREE.BufferAttribute(o.ixs||b64(o.idx,o.big?Uint32Array:Uint16Array).subarray(0,o.t*3),1));
-      if(this.mats[o.m]&&!o.g.startsWith('curtain'))fine(g,.46);
       let m=this.mats[o.m];if(o.m==='ph_wall_clock_glass')continue;if(o.us!==1){m=m.clone();for(const k in this.mats[o.m].uniforms)m.uniforms[k]=this.mats[o.m].uniforms[k];m.uniforms={...m.uniforms,uvs:{value:o.us}}}
       const me=new THREE.Mesh(g,m);me.frustumCulled=false;me.userData.m=o.m;
       if(!this.g[o.g]){const p=new THREE.Group();p.position.set(...o.p);p.userData.home=p.position.clone();this.scene.add(p);this.g[o.g]=p}
@@ -220,10 +211,6 @@ export class World{
   outsideRoom(render){this.rtRoom=this.rtRoom||new THREE.WebGLRenderTarget(960,720,{type:THREE.HalfFloatType});const c=new THREE.PerspectiveCamera(66,960/720,.05,30);c.position.set(1.15,1.5,.5);c.lookAt(3.2,.85,3.2);
     this.out.visible=false;this.glass.visible=false;const p=this.camera;this.scene.updateMatrixWorld();c.updateMatrixWorld();this.r.setRenderTarget(this.rtRoom);this.r.setClearColor(0,1);this.r.clear();this.r.render(this.scene,c);this.r.setRenderTarget(null);this.out.visible=true;this.glass.visible=true;
     this.outMode='room';this.outU.map.value=this.rtRoom.texture;this.outU.k.value=.8;this.out.position.set(2.04,1.35,-2.6);this.out.scale.set(.185,.21,1)}
-  // 部屋のカメラの映像。粗く、暗く、少し遅れて届く
-  feed(cv,P,L,fov=66,gain=5){const W=320,H=186,R=this.rtF||(this.rtF=new THREE.WebGLRenderTarget(W,H)),b=this.bufF||(this.bufF=new Uint8Array(W*H*4)),c=this.camF||(this.camF=new THREE.PerspectiveCamera(fov,W/H,.05,30));c.fov=fov;c.updateProjectionMatrix();deformJS(c.position.set(...P));c.lookAt(deformJS(new THREE.Vector3(...L)));this.scene.updateMatrixWorld();c.updateMatrixWorld();
-    const r=this.r;r.setRenderTarget(R);r.setClearColor(0,1);r.clear();r.render(this.scene,c);r.readRenderTargetPixels(R,0,0,W,H,b);r.setRenderTarget(null);if(cv.width!==W){cv.width=W;cv.height=H}const x=cv.getContext('2d'),I=x.createImageData(W,H),d=I.data;
-    for(let y=0;y<H;y++)for(let i=0;i<W;i++){const s=((H-1-y)*W+i)*4,o=(y*W+i)*4,l=(b[s]*.3+b[s+1]*.59+b[s+2]*.11)/255;const v=255*Math.pow(Math.min(1,l*gain),.62)+(Math.random()-.5)*26;d[o]=v*.80;d[o+1]=v*.96;d[o+2]=v*.90;d[o+3]=255}x.putImageData(I,0,0)}
   resetOutPos(){this.out.position.set(2.04,1.2,-15);this.out.scale.set(1,1,1)}
   // 点Pにいちばん近い、向きNの面のライトマップ座標(重心補間)
   lmAt(P,N,mat){let bd=1e9,out=[0,0];const v=[[0,0,0],[0,0,0],[0,0,0]];for(const c of this.g.static.children){if(mat&&c.userData.m!==mat)continue;const G=c.geometry,p=G.attributes.position.array,l=G.attributes.lmuv,ix=G.index.array;for(let i=0;i<ix.length;i+=3){for(let k=0;k<3;k++)for(let j=0;j<3;j++)v[k][j]=p[ix[i+k]*3+j]/2048-8-P[j];
@@ -290,7 +277,7 @@ export class World{
       for(let p=0;p<n;p++){let r=0,g=0,b=0;for(const i of on){const a=A[i],v=s[i];r+=a[p*3]*v.x;g+=a[p*3+1]*v.y;b+=a[p*3+2]*v.z}H[p*4]=h(Math.min(r,60));H[p*4+1]=h(Math.min(g,60));H[p*4+2]=h(Math.min(b,60));H[p*4+3]=15360}this.envT.needsUpdate=true}}
   flicker(d=1.2,str=1){this.fl={t:0,d,str}}
   update(dt){U.uTime.value+=dt;for(const t of this.tw){t.t+=dt;const q=Math.min(1,t.t/t.d);this.L[t.k]=t.a+(t.b-t.a)*(q*q*(3-2*q))}this.tw=this.tw.filter(t=>t.t<t.d);
-    this.flickNow=1;if(this.fl){const f=this.fl;f.t+=dt;if(this.calm)this.flickNow=1-f.str*.4*Math.sin(Math.PI*Math.min(1,f.t/f.d))**2;else{const n=Math.sin(f.t*47)*Math.sin(f.t*31+1)+Math.sin(f.t*13);this.flickNow=n>.1?1:1-f.str*.93}if(f.t>f.d)this.fl=null}
+    this.flickNow=1;if(this.fl){const f=this.fl;f.t+=dt;const n=Math.sin(f.t*47)*Math.sin(f.t*31+1)+Math.sin(f.t*13);this.flickNow=n>.1?1:1-f.str*.93;if(f.t>f.d)this.fl=null}
     if(this.clk&&this.clockRun){this.clk.s+=dt*this.clockRun;while(this.clk.s>=60){this.clk.s-=60;this.clk.m++}while(this.clk.s<0){this.clk.s+=60;this.clk.m--}if(this.clk.m>=60){this.clk.m-=60;this.clk.h++}if(this.clk.m<0){this.clk.m+=60;this.clk.h--}const{h,m,s}=this.clk;const q=Math.abs(this.clockRun)>1.5?s:Math.floor(s);const k={...this.clk};this.setClock(h,m,q);this.clk=k}
     this.sync()}
   // カーテン 0=閉 1=開 (.12で少し隙間)

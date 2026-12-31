@@ -1,5 +1,5 @@
 // 音: 空間音響つきの声と効果音、フェードするループ、3系統の音量
-const SFX=['bgm_warm','bgm_odd','musicbox','ac','fan','night','drone','drone2','clock','boot','shut','power','notif','notif2','send','buzz','sting0','sting1','heart','curtain','door','knob','slide','drawer','paper','mug','switch','vibe','printer','ring','riser','boom','creak','glass','knock','birds','whispers','reverse','cloth','click','key0','key1','key2','key3','step0','step1','step2','step3','glitch0','glitch1','glitch2','breath'];
+const SFX=['bgm_warm','bgm_odd','musicbox','ac','fan','night','drone','drone2','clock','boot','shut','power','notif','notif2','send','buzz','sting0','sting1','heart','curtain','door','knob','slide','drawer','paper','mug','switch','vibe','printer','ring','riser','boom','creak','glass','knock','birds','whispers','reverse','cloth','click','key0','key1','key2','key3','step0','step1','step2','step3','glitch0','glitch1','glitch2'];
 export class Audio_{
   constructor(){this.buf={};this.raw={};this.loops={};this.vol={bgm:.8,se:.9,voice:1};this.soft=false;this.lv=0}
   // データの取得はAudioContext無しで先に済ませる
@@ -18,15 +18,13 @@ export class Audio_{
   setVol(k,v){this.vol[k]=v;if(this.ctx)this.bus[k].gain.setTargetAtTime(v,this.ctx.currentTime,.03)}
   pan(p){const C=this.ctx,n=C.createPanner();n.panningModel='HRTF';n.distanceModel='inverse';n.refDistance=.9;n.rolloffFactor=.75;n.positionX.value=p.x;n.positionY.value=p.y;n.positionZ.value=p.z;return n}
   listener(p,f){if(!this.ctx)return;const l=this.ctx.listener,t=this.ctx.currentTime;if(l.positionX){for(const[a,v]of[['positionX',p.x],['positionY',p.y],['positionZ',p.z],['forwardX',f.x],['forwardY',f.y],['forwardZ',f.z]])l[a].setTargetAtTime(v,t,.02);l.upY.value=1;l.upX.value=0;l.upZ.value=0}else{l.setPosition(p.x,p.y,p.z);l.setOrientation(f.x,f.y,f.z,0,1,0)}}
-  sfx(k,{v=1,p=null,r=1,bus='se',delay=0,loud=false}={}){if(!this.ctx||!this.buf[k])return null;const C=this.ctx,s=C.createBufferSource();s.buffer=this.buf[k];s.playbackRate.value=r;const g=C.createGain();g.gain.value=v*(loud&&this.soft?.2:1)*(this.duck??1);s.connect(g);if(p){g.connect(this.pan(p)).connect(this.bus[bus])}else g.connect(this.bus[bus]);s.start(C.currentTime+delay);return{s,g,stop:(f=.1)=>{g.gain.setTargetAtTime(0,C.currentTime,f/3);try{s.stop(C.currentTime+f*2)}catch{}}}}
+  sfx(k,{v=1,p=null,r=1,bus='se',delay=0,loud=false}={}){if(!this.ctx||!this.buf[k])return null;const C=this.ctx,s=C.createBufferSource();s.buffer=this.buf[k];s.playbackRate.value=r;const g=C.createGain();g.gain.value=v*(loud&&this.soft?.35:1);s.connect(g);if(p){g.connect(this.pan(p)).connect(this.bus[bus])}else g.connect(this.bus[bus]);s.start(C.currentTime+delay);return{s,g,stop:(f=.1)=>{g.gain.setTargetAtTime(0,C.currentTime,f/3);try{s.stop(C.currentTime+f*2)}catch{}}}}
   loop(k,v,fade=1.5,{bus='se',p=null,r=1}={}){if(!this.ctx||!this.buf[k])return;const C=this.ctx;let L=this.loops[k];if(!L){if(v<=0)return;const s=C.createBufferSource();s.buffer=this.buf[k];s.loop=true;s.playbackRate.value=r;const g=C.createGain();g.gain.value=0;s.connect(g);if(p){g.connect(this.pan(p)).connect(this.bus[bus])}else g.connect(this.bus[bus]);s.start();L=this.loops[k]={s,g}}
     L.v=v;L.g.gain.cancelScheduledValues(C.currentTime);if(fade<=0)L.g.gain.setValueAtTime(v,C.currentTime);else L.g.gain.setTargetAtTime(v,C.currentTime,fade/3);
     clearTimeout(L.to);if(v<=0){L.to=setTimeout(()=>{try{L.s.stop()}catch{}if(this.loops[k]===L)delete this.loops[k]},Math.max(60,fade*2200))}}
   // 指定した組だけを鳴らす。書かれていないループは消える
   mix(o,fade=1.5){for(const k in this.loops)if(!(k in o))this.loop(k,0,fade);for(const k in o){const a=o[k];Array.isArray(a)?this.loop(k,a[0],fade,a[1]):this.loop(k,a,fade,k.startsWith('bgm')||k==='musicbox'?{bus:'bgm'}:{})}}
   silence(f=.05){this.mix({},f)}
-  // 鳴り続けている音を一度すべて止める。返り値を呼ぶと、元の音量に戻る
-  hush(){if(!this.ctx)return()=>{};for(const k in this.loops)this.loops[k].g.gain.setTargetAtTime(0,this.ctx.currentTime,.02);return(f=3)=>{for(const k in this.loops)this.loops[k].g.gain.setTargetAtTime(this.loops[k].v,this.ctx.currentTime,f/3)}}
   async voiceBuf(id){if(this.buf['v:'+id])return this.buf['v:'+id];try{const i=this.idx['v:'+id];if(!i)return null;const q=await this.pack(i[0]);if(!this.ctx)return null;const a=q.slice(i[1],i[1]+i[2]);return this.buf['v:'+id]=await this.ctx.decodeAudioData(a)}catch{return null}}
   preload(ids){ids.forEach(i=>this.voiceBuf(i))}
   // where: {x,y,z} | 'ear'(耳元) | 'in'(頭の中)
